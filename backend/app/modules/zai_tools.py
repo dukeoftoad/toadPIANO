@@ -23,7 +23,7 @@ from app.db.database import db_session
 
 
 class AiGatewayUnavailable(RuntimeError):
-                                                                              
+    pass
 
 
 def _utc_now() -> str:
