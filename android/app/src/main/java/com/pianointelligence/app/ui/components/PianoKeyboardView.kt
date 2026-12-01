@@ -34,13 +34,13 @@ private data class PianoKeySpec(
     val whiteSlotIndex: Int
 )
 
-/**
- * Phase 2: Responsive Compose Piano Keyboard (1 octave + high C, shiftable by octave).
- * Highlights both currently pressed MIDI keys and target/scale guide notes.
- */
+   
+                                                                                       
+                                                                            
+   
 @Composable
 fun PianoKeyboardView(
-    baseOctaveMidi: Int = 60, // C4 by default
+    baseOctaveMidi: Int = 60,                 
     activeNotes: Set<Int>,
     highlightedNotes: Set<Int>,
     showLabels: Boolean = true,
@@ -77,7 +77,7 @@ fun PianoKeyboardView(
         val whiteWidth = maxWidth / whiteKeys.size
         val blackWidth = whiteWidth * 0.64f
 
-        // White keys layer
+                           
         Row(
             modifier = Modifier.fillMaxSize(),
             horizontalArrangement = Arrangement.spacedBy(2.dp)
@@ -121,7 +121,7 @@ fun PianoKeyboardView(
             }
         }
 
-        // Black keys overlay
+                             
         blackKeys.forEach { key ->
             val isActive = key.midi in activeNotes
             val isTarget = key.midi in highlightedNotes

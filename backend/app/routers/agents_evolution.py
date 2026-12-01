@@ -77,13 +77,13 @@ class InterventionIn(BaseModel):
     learner_feedback: str = ""
 
 
-# Phase 7: AI Tutor
+                   
 @router.post("/agents/tutor")
 def ask_tutor(payload: TutorAskIn) -> dict[str, Any]:
     return run_tutor_agent(payload.learner_id, payload.question, payload.focus_skill_id)
 
 
-# Phase 8: Content Generation & Critic Validation Lifecycle
+                                                           
 @router.post("/generation/bridge-exercise", status_code=201)
 def create_bridge_proposal(payload: BridgeExerciseProposalIn) -> dict[str, Any]:
     return propose_and_validate_bridge_exercise(
@@ -105,7 +105,7 @@ def promote_artifact(artifact_id: str, payload: PromoteArtifactIn) -> dict[str, 
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
-# Phase 9: Gap Queue & Controlled Experiments
+                                             
 @router.post("/evolution/gaps", status_code=201)
 def add_gap_item(payload: GapIn) -> dict[str, Any]:
     return record_gap(payload.learner_id, payload.gap_type, payload.skill_id, payload.description, payload.evidence_summary)
@@ -126,7 +126,7 @@ def evaluate_experiment(exp_id: str, payload: ExperimentEvaluateIn) -> dict[str,
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
-# Phase 10: Co-Evolution Teaching-Strategy Analytics
+                                                    
 @router.post("/coevolution/interventions", status_code=201)
 def record_intervention(payload: InterventionIn) -> dict[str, Any]:
     return log_teaching_intervention(
@@ -146,7 +146,7 @@ def get_strategy_summary(learner_id: str) -> dict[str, Any]:
     return {"learner_id": learner_id, "strategies": summarize_teaching_strategies(learner_id)}
 
 
-# Phase 11: Creative Studio & Standard MIDI File (.mid) Export
+                                                              
 @router.get("/creative/prompt")
 def get_creative_studio_prompt(key: str = Query(default="C Major")) -> dict[str, Any]:
     return generate_creative_prompt(key)

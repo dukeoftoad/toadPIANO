@@ -15,7 +15,7 @@ router = APIRouter(prefix="/api/v1/content", tags=["Phase 3: Content Foundation 
 
 @router.get("/curriculum")
 def get_curriculum_tree() -> dict[str, Any]:
-    """Return browsable Stages -> Modules -> Lessons -> Exercises hierarchy."""
+                                                                               
     with db_session() as conn:
         stages = [dict(r) for r in conn.execute("SELECT * FROM stages ORDER BY order_index").fetchall()]
         modules = [dict(r) for r in conn.execute("SELECT * FROM modules ORDER BY order_index").fetchall()]
@@ -92,7 +92,7 @@ def get_curriculum_tree() -> dict[str, Any]:
 
 @router.get("/graph")
 def get_skill_concept_graph(skill_id: str | None = Query(default=None)) -> dict[str, Any]:
-    """Return skills, concepts, and relation edges (optionally filtered to a skill's prerequisites)."""
+                                                                                                       
     with db_session() as conn:
         skills = [dict(r) for r in conn.execute("SELECT * FROM skills").fetchall()]
         concepts = [
@@ -174,7 +174,7 @@ def list_repertoire() -> dict[str, Any]:
 
 @router.post("/exercises", status_code=201)
 def author_exercise(payload: ExerciseCreate) -> dict[str, Any]:
-    """Author a new versioned exercise in the content library."""
+                                                                 
     ex_id = f"ex_{uuid.uuid4().hex[:10]}"
     try:
         with db_session() as conn:
@@ -208,7 +208,7 @@ def author_exercise(payload: ExerciseCreate) -> dict[str, Any]:
 
 @router.post("/exercises/{code}/versions", status_code=201)
 def create_exercise_version(code: str, payload: ExerciseVersionCreate) -> dict[str, Any]:
-    """Create an immutable new semantic version of an existing exercise without mutating prior history."""
+                                                                                                          
     with db_session() as conn:
         latest = conn.execute(
             "SELECT * FROM exercises WHERE code = ? ORDER BY rowid DESC LIMIT 1",

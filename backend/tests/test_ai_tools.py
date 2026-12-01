@@ -1,8 +1,8 @@
-"""Tests for the Z.ai AI Tools integration (gateway client, REST router, audit trail).
+                                                                                      
 
-All tests are offline: the ai-gateway HTTP layer is mocked, so no Z.ai
-credentials or network access are required.
-"""
+                                                                      
+                                           
+   
 
 import os
 import tempfile
@@ -15,7 +15,7 @@ from fastapi.testclient import TestClient
 from app.main import create_app
 from app.modules import zai_tools
 
-OFFLINE_GATEWAY = "http://127.0.0.1:59999"  # closed port → connection refused
+OFFLINE_GATEWAY = "http://127.0.0.1:59999"                                    
 
 
 class FakeResponse:
@@ -63,7 +63,7 @@ class TestToolCatalog(AiToolsTestBase):
                 "web_search", "page_reader", "agent",
             },
         )
-        self.assertFalse(body["gateway_configured"])  # offline in CI
+        self.assertFalse(body["gateway_configured"])                 
 
     def test_gateway_configured_flag_follows_health(self) -> None:
         with patch.object(zai_tools.httpx, "get", return_value=FakeResponse(200, {"sdk_configured": True})):
@@ -108,7 +108,7 @@ class TestMockedGateway(AiToolsTestBase):
         self.assertEqual(row["role"], "ai_tool")
 
     def test_tts_returns_base64_audio(self) -> None:
-        audio_b64 = "UklGRiQAAABXQVZFZm10"  # tiny stub, no real audio needed
+        audio_b64 = "UklGRiQAAABXQVZFZm10"                                   
         mocked = self._mock_post("/v1/audio/tts", {"audio_base64": audio_b64, "format": "wav", "bytes": 28})
         with patch.object(zai_tools.httpx, "post", side_effect=mocked):
             resp = self.client.post("/api/v1/ai/tts", json={"text": "Play C slowly.", "voice": "tongtong", "speed": 1.0})

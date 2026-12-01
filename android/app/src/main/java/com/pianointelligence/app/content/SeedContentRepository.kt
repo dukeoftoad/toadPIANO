@@ -55,9 +55,9 @@ data class CreativePrompt(
     val instruction: String
 )
 
-/**
- * Phase 3 & 11: Offline-first Content Library, Skill Prerequisite Graph & Creative Studio Prompts.
- */
+   
+                                                                                                   
+   
 object SeedContentRepository {
     val skills: List<SkillNode> = listOf(
         SkillNode("skill_middle_c", "Geography", "Locate Middle C (C4)", emptyList()),

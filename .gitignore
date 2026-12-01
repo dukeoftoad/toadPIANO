@@ -1,4 +1,4 @@
-# Python
+        
 __pycache__/
 *.py[cod]
 .venv/
@@ -7,12 +7,12 @@ venv/
 *.db-shm
 *.db-wal
 
-# AI gateway (Node)
+                   
 ai-gateway/node_modules
 ai-gateway/.env
 ai-gateway/*.log
 
-# Android / Gradle
+                  
 android/.gradle/
 android/build/
 android/app/build/

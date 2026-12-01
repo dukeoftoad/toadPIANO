@@ -5,11 +5,11 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-/**
- * Phase 1: Offline-first Room database (SQLite) for sessions, scored evidence
- * and cached learner-intelligence state. Room performs compile-time SQL
- * verification through KSP.
- */
+   
+                                                                              
+                                                                        
+                            
+   
 @Database(
     entities = [PracticeSessionEntity::class, SkillStateEntity::class],
     version = 1,

@@ -36,11 +36,11 @@ data class MidiConnectionState(
     val statusText: String = "Virtual Keyboard (No USB/BLE MIDI detected)"
 )
 
-/**
- * Phase 2: Native Android MIDI Controller using android.media.midi.MidiManager.
- * Automatically discovers hot-plugged USB/BLE MIDI pianos, parses Note On/Off events,
- * and exposes an identical virtual input path for touch keyboard practice.
- */
+   
+                                                                                
+                                                                                      
+                                                                           
+   
 class AndroidMidiController(context: Context) {
     private val midiManager: MidiManager? =
         context.getSystemService(Context.MIDI_SERVICE) as? MidiManager

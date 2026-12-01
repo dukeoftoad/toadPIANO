@@ -1,10 +1,10 @@
-"""Phases 5 & 6: Learner Discovery/Assessment & Adaptive Recommendation Intelligence.
+                                                                                     
 
-- Phase 5: Adaptive diagnostic task selection (highest uncertainty / information gain)
-  and evidence-based gap detection (execution, rhythm, prerequisite, retention).
-- Phase 6: Prerequisite-aware next-best-activity recommender with transparent rationale,
-  alternatives, and accept/skip/defer response tracking.
-"""
+                                                                                      
+                                                                                
+                                                                                        
+                                                        
+   
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ def _utc_now() -> str:
 
 
 def select_diagnostic_task(learner_id: str) -> dict[str, Any]:
-    """Phase 5: Pick the exercise targeting the skill with highest uncertainty & satisfied prerequisites."""
+                                                                                                            
     skill_map = {s["skill_id"]: s for s in get_learner_skill_map(learner_id)}
 
     with db_session() as conn:
@@ -35,7 +35,7 @@ def select_diagnostic_task(learner_id: str) -> dict[str, Any]:
     for r in prereq_rows:
         prereqs_by_skill.setdefault(r["target_id"], []).append(r["source_id"])
 
-    # Score candidate skills by uncertainty (information gain proxy) while favoring foundational skills first
+                                                                                                             
     best_skill = None
     best_priority = -1.0
     for sid, state in skill_map.items():
@@ -72,7 +72,7 @@ def select_diagnostic_task(learner_id: str) -> dict[str, Any]:
 
 
 def detect_learner_gaps(learner_id: str) -> list[dict[str, Any]]:
-    """Phase 5: Inspect recent performance analyses & skill states to detect concrete learning gaps."""
+                                                                                                       
     skill_map = get_learner_skill_map(learner_id)
     gaps: list[dict[str, Any]] = []
 
@@ -107,7 +107,7 @@ def detect_learner_gaps(learner_id: str) -> list[dict[str, Any]]:
                     }
                 )
 
-        # Retention & unobserved skill gaps
+                                           
         for st in skill_map:
             if st["evidence_count"] > 0 and st["retention_estimate"] < 0.65:
                 gaps.append(
@@ -123,7 +123,7 @@ def detect_learner_gaps(learner_id: str) -> list[dict[str, Any]]:
 
 
 def recommend_next_activity(learner_id: str) -> dict[str, Any]:
-    """Phase 6: Transparent, prerequisite-aware next-best-activity recommender."""
+                                                                                  
     skill_map = {s["skill_id"]: s for s in get_learner_skill_map(learner_id)}
     now = _utc_now()
 
@@ -138,7 +138,7 @@ def recommend_next_activity(learner_id: str) -> dict[str, Any]:
         for r in prereq_rows:
             prereqs_by_skill.setdefault(r["target_id"], []).append(r["source_id"])
 
-        # 1. Check if any previously practiced skill is due for spaced review
+                                                                             
         due_skill = None
         for sid, st in skill_map.items():
             if st["evidence_count"] > 0 and st["retention_estimate"] < 0.68:
@@ -158,7 +158,7 @@ def recommend_next_activity(learner_id: str) -> dict[str, Any]:
                 target_id = matching[0]["id"]
             rationale = f"Spaced review recommended for '{due_skill['title']}' (retention estimate {int(due_skill['retention_estimate']*100)}%)."
         else:
-            # 2. Find lowest-mastery skill whose prerequisites are satisfied (>= 0.70)
+                                                                                      
             candidates = []
             for sid, st in skill_map.items():
                 prereqs = prereqs_by_skill.get(sid, [])
@@ -178,7 +178,7 @@ def recommend_next_activity(learner_id: str) -> dict[str, Any]:
                         f"(uncertainty {chosen_skill['uncertainty']:.2f}). Practicing '{matching[0]['title']}' builds direct MIDI evidence."
                     )
             elif repertoire:
-                # 3. All core exercises mastered -> suggest repertoire transfer!
+                                                                                
                 action_type = "repertoire"
                 target_type = "repertoire"
                 target_id = repertoire[0]["id"]

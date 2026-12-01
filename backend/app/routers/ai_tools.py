@@ -1,10 +1,10 @@
-"""Z.ai AI Tools REST API (skills → agents → everything).
+                                                         
 
-Exposes the full Z.ai SDK surface through the FastAPI backend, proxied to the
-ai-gateway Node service. Every POST is audited into `agent_runs`. When the
-gateway or its Z.ai credentials are missing, endpoints return 503 with a hint
-pointing at docs/zai-token-qa.md — the app stays fully functional offline.
-"""
+                                                                             
+                                                                          
+                                                                             
+                                                                          
+   
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ router = APIRouter(prefix="/api/v1/ai", tags=["Z.ai AI Tools (chat, vision, imag
 
 
 def _run(tool: str, task_summary: str, call: Any, learner_id: str | None = None) -> dict[str, Any]:
-    """Execute one tool call, audit it, and shape the response envelope."""
+                                                                           
     t0 = time.perf_counter()
     try:
         data = call()
@@ -39,7 +39,7 @@ def _run(tool: str, task_summary: str, call: Any, learner_id: str | None = None)
     return {"ok": True, "tool": tool, "run_id": run_id, "latency_ms": latency_ms, "data": data}
 
 
-# ---------------------------------------------------------------- Schemas
+                                                                          
 
 class ChatIn(BaseModel):
     messages: list[dict[str, str]] = Field(..., min_length=1)
@@ -101,7 +101,7 @@ class AgentIn(BaseModel):
     learner_id: str | None = None
 
 
-# ---------------------------------------------------------------- Endpoints
+                                                                            
 
 @router.get("/tools")
 def list_ai_tools() -> dict[str, Any]:

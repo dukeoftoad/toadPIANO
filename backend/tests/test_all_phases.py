@@ -13,7 +13,7 @@ class TestPhases4To11EndToEnd(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.db_path = Path(self._tmp.name) / "test_all_phases.db"
         os.environ["PIANO_DB_PATH"] = str(self.db_path)
-        # Hermetic: pin the Z.ai gateway off so the deterministic tutor path is tested.
+                                                                                       
         os.environ["ZAI_GATEWAY_URL"] = "http://127.0.0.1:59999"
         self.app = create_app()
         self.client_cm = TestClient(self.app)
@@ -30,11 +30,11 @@ class TestPhases4To11EndToEnd(unittest.TestCase):
         self._tmp.cleanup()
 
     def test_phases_4_5_6_learner_model_discovery_and_adaptive_loop(self) -> None:
-        # Phase 5: Adaptive diagnostic picks high-uncertainty foundational skill
+                                                                                
         diag = self.client.get(f"/api/v1/intelligence/learners/{self.learner_id}/diagnostic").json()
         self.assertIsNotNone(diag["diagnostic_exercise"])
 
-        # Complete a clean MIDI session on Middle C -> automatically updates Phase 4 learner model
+                                                                                                  
         ses_id = self.client.post(
             "/api/v1/sessions",
             json={"learner_id": self.learner_id, "exercise_id": "ex_middle_c_v1", "tempo_bpm": 60},
@@ -52,12 +52,12 @@ class TestPhases4To11EndToEnd(unittest.TestCase):
         )
         self.client.post(f"/api/v1/sessions/{ses_id}/complete")
 
-        # Verify Phase 4 mastery increased & uncertainty decreased
+                                                                  
         skills = {s["skill_id"]: s for s in self.client.get(f"/api/v1/intelligence/learners/{self.learner_id}/skills").json()["skills"]}
         self.assertGreater(skills["skill_middle_c"]["mastery_estimate"], 0.45)
         self.assertLess(skills["skill_middle_c"]["uncertainty"], 0.85)
 
-        # Verify transparent learner correction & memory
+                                                        
         corr = self.client.post(
             f"/api/v1/intelligence/learners/{self.learner_id}/corrections",
             json={"skill_id": "skill_middle_c", "reported_mastery": 0.9, "note": "I already know Middle C well."},
@@ -69,7 +69,7 @@ class TestPhases4To11EndToEnd(unittest.TestCase):
         )
         self.assertEqual(mem.status_code, 201)
 
-        # Phase 6: Next-activity recommendation & learner response
+                                                                  
         rec = self.client.post(f"/api/v1/intelligence/learners/{self.learner_id}/recommend").json()
         self.assertIn("rationale", rec)
         resp = self.client.post(f"/api/v1/intelligence/recommendations/{rec['id']}/respond", json={"response": "accepted"})
@@ -77,7 +77,7 @@ class TestPhases4To11EndToEnd(unittest.TestCase):
         self.assertEqual(resp.json()["learner_response"], "accepted")
 
     def test_phases_7_8_tutor_and_content_critic_validation(self) -> None:
-        # Phase 7: Context-aware AI Tutor
+                                         
         tutor = self.client.post(
             "/api/v1/agents/tutor",
             json={"learner_id": self.learner_id, "question": "How do I smooth out the thumb-under on C Major scale?"},
@@ -85,7 +85,7 @@ class TestPhases4To11EndToEnd(unittest.TestCase):
         self.assertEqual(tutor.status_code, 200)
         self.assertIn("1-2-3-1-2-3-4-5", tutor.json()["reply"])
 
-        # Phase 8: Valid bridge exercise passes Critic & promotes to experimental
+                                                                                 
         good = self.client.post(
             "/api/v1/generation/bridge-exercise",
             json={
@@ -107,7 +107,7 @@ class TestPhases4To11EndToEnd(unittest.TestCase):
         )
         self.assertEqual(promo.status_code, 200)
 
-        # Invalid MIDI note (200) fails Critic and blocks promotion
+                                                                   
         bad = self.client.post(
             "/api/v1/generation/bridge-exercise",
             json={
@@ -126,7 +126,7 @@ class TestPhases4To11EndToEnd(unittest.TestCase):
         self.assertEqual(blocked.status_code, 400)
 
     def test_phases_9_10_11_evolution_coevolution_and_midi_export(self) -> None:
-        # Phase 9: Gap queue & experiment with rollback
+                                                       
         gap = self.client.post(
             "/api/v1/evolution/gaps",
             json={"learner_id": self.learner_id, "gap_type": "curriculum_bridge", "skill_id": "skill_c_major_scale", "description": "Needs slower crossover bridge"},
@@ -142,7 +142,7 @@ class TestPhases4To11EndToEnd(unittest.TestCase):
         ).json()
         self.assertEqual(rb["status"], "rolled_back")
 
-        # Phase 10: Co-evolution strategy tracking
+                                                  
         self.client.post(
             "/api/v1/coevolution/interventions",
             json={
@@ -156,7 +156,7 @@ class TestPhases4To11EndToEnd(unittest.TestCase):
         summary = self.client.get(f"/api/v1/coevolution/learners/{self.learner_id}/strategies").json()
         self.assertEqual(summary["strategies"][0]["teaching_method"], "metronome_ladder")
 
-        # Phase 11: Creative prompt + valid binary Standard MIDI File (.mid)
+                                                                            
         creative = self.client.get("/api/v1/creative/prompt", params={"key": "C Major"}).json()
         self.assertEqual(len(creative["chords"]), 4)
         midi_resp = self.client.get("/api/v1/creative/exercises/ex_ode_to_joy_v1/midi")

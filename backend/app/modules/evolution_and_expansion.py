@@ -1,9 +1,9 @@
-"""Phases 9, 10 & 11: Research/Evolution, Co-Evolution Strategy Engine & Creative MIDI Expansion.
+                                                                                                 
 
-- Phase 9: Research catalog persistence, Gap Queue management, Controlled Experiments with rollback.
-- Phase 10: Co-Evolution teaching-strategy intervention logging & contextual effectiveness summaries.
-- Phase 11: Creative chord progression & improvisation prompt generator + binary Standard MIDI File (.mid) encoder.
-"""
+                                                                                                    
+                                                                                                     
+                                                                                                                   
+   
 
 from __future__ import annotations
 
@@ -20,9 +20,9 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-# =====================================================================
-# Phase 9: Gap Queue & Controlled Experiments with Rollback
-# =====================================================================
+                                                                       
+                                                           
+                                                                       
 def record_gap(learner_id: str | None, gap_type: str, skill_id: str | None, description: str, evidence_summary: str = "") -> dict[str, Any]:
     gap_id = f"gap_{uuid.uuid4().hex[:10]}"
     now = _utc_now()
@@ -87,9 +87,9 @@ def evaluate_or_rollback_experiment(
     }
 
 
-# =====================================================================
-# Phase 10: Co-Evolution Teaching Strategy Evaluation
-# =====================================================================
+                                                                       
+                                                     
+                                                                       
 def log_teaching_intervention(
     learner_id: str,
     skill_id: str,
@@ -113,7 +113,7 @@ def log_teaching_intervention(
 
 
 def summarize_teaching_strategies(learner_id: str) -> list[dict[str, Any]]:
-    """Aggregate contextual teaching-strategy effectiveness without overclaiming from small N."""
+                                                                                                 
     with db_session() as conn:
         rows = conn.execute(
             """SELECT teaching_method,
@@ -140,9 +140,9 @@ def summarize_teaching_strategies(learner_id: str) -> list[dict[str, Any]]:
     ]
 
 
-# =====================================================================
-# Phase 11: Creative Studio (Improv Prompts) & Binary Standard MIDI Encoder
-# =====================================================================
+                                                                       
+                                                                           
+                                                                       
 PROGRESSIONS = {
     "C Major": {
         "scale_midi": [60, 62, 64, 65, 67, 69, 71, 72],
@@ -183,7 +183,7 @@ def generate_creative_prompt(key_name: str = "C Major") -> dict[str, Any]:
 
 
 def _encode_vlq(value: int) -> bytes:
-    """Encode an integer as a MIDI Variable-Length Quantity."""
+                                                               
     buf = [value & 0x7F]
     value >>= 7
     while value > 0:
@@ -193,12 +193,12 @@ def _encode_vlq(value: int) -> bytes:
 
 
 def encode_target_notes_to_smf(target_notes: list[dict[str, Any]], tempo_bpm: int = 80) -> bytes:
-    """Phase 11: Encode exercise target_notes into a valid Standard MIDI File (SMF Type 0)."""
+                                                                                              
     ticks_per_beat = 480
     microseconds_per_beat = int(60_000_000 / max(tempo_bpm, 30))
 
     raw_events: list[tuple[int, bytes]] = []
-    # Set Tempo meta-event at tick 0
+                                    
     raw_events.append((0, b"\xFF\x51\x03" + microseconds_per_beat.to_bytes(3, "big")))
 
     for n in target_notes:
@@ -218,7 +218,7 @@ def encode_target_notes_to_smf(target_notes: list[dict[str, Any]], tempo_bpm: in
         track_data.extend(msg)
         prev_tick = tick
 
-    # End of Track meta-event
+                             
     track_data.extend(b"\x00\xFF\x2F\x00")
 
     header = b"MThd" + struct.pack(">IHHH", 6, 0, 1, ticks_per_beat)

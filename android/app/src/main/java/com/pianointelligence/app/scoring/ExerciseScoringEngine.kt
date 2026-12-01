@@ -20,10 +20,10 @@ data class ExerciseScoreResult(
         get() = (noteAccuracy * 0.65) + (timingAccuracy * 0.35)
 }
 
-/**
- * Phase 2: Offline-first deterministic MIDI exercise scoring engine.
- * Mirrors backend/app/modules/midi_scoring.py so immediate feedback works without network latency.
- */
+   
+                                                                     
+                                                                                                   
+   
 object ExerciseScoringEngine {
     fun score(
         targetNotes: List<TargetNote>,

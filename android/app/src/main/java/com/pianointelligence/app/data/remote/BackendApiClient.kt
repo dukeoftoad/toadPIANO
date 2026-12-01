@@ -14,15 +14,15 @@ data class BackendHealth(
     val summary: String
 )
 
-/**
- * Phase 1: Thin client for the optional local FastAPI intelligence backend
- * (`backend/`, default http://10.0.2.2:8000 from the Android emulator).
- *
- * The app is fully offline-first: when the backend is unreachable, every
- * feature keeps working through the on-device intelligence engine, and the
- * UI simply reports offline mode. Uses HttpURLConnection + org.json so the
- * app carries zero extra HTTP/JSON dependencies.
- */
+   
+                                                                           
+                                                                        
+  
+                                                                         
+                                                                           
+                                                                           
+                                                 
+   
 class BackendApiClient(
     private val baseUrl: String = "http://10.0.2.2:8000/api/v1",
     private val timeoutMs: Int = 2_500

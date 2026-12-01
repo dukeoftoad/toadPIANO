@@ -1,10 +1,10 @@
-"""Phase 2: Deterministic Piano/MIDI Performance Scoring Engine.
+                                                                
 
-Compares captured MIDI note_on events against an exercise's target_notes list.
-Handles both sequential melodies and simultaneous chords via beat alignment
-and configurable timing tolerances. Pure deterministic logic with explicit
-confidence calibration (Blueprint Sections 10 & 21).
-"""
+                                                                              
+                                                                           
+                                                                          
+                                                    
+   
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ def score_midi_performance(
     rules = scoring_rules or {}
     timing_tolerance_ms = float(rules.get("timing_tolerance_ms", 180.0))
 
-    # Filter to valid note_on presses (velocity > 0)
+                                                    
     note_ons = sorted(
         [
             e for e in midi_events
@@ -70,7 +70,7 @@ def score_midi_performance(
     first_target_beat = min(float(t.get("beat", 0.0)) for t in target_notes)
     anchor_ts = int(note_ons[0]["timestamp_ms"])
 
-    # Compute expected timestamp for each target note relative to first played note
+                                                                                   
     targets_with_expected = [
         {
             "index": idx,
@@ -87,7 +87,7 @@ def score_midi_performance(
     timing_offsets: list[float] = []
     on_time_count = 0
 
-    # Greedy nearest-in-time matching per target note (supports chords naturally)
+                                                                                 
     for target in targets_with_expected:
         best_idx: int | None = None
         best_abs_diff = float("inf")
@@ -105,7 +105,7 @@ def score_midi_performance(
                 best_signed_diff = signed_diff
                 best_idx = ev_idx
 
-        # Allow matching a pitch up to 2.5 beats away before treating as missed
+                                                                               
         max_match_window_ms = max(ms_per_beat * 2.5, timing_tolerance_ms * 3.0)
         if best_idx is not None and best_abs_diff <= max_match_window_ms:
             used_event_indices.add(best_idx)
@@ -138,7 +138,7 @@ def score_midi_performance(
     timing_accuracy = round(on_time_count / total_targets, 4)
     avg_offset = round(sum(timing_offsets) / len(timing_offsets), 1) if timing_offsets else 0.0
 
-    # Confidence drops if capture is very noisy (many extra notes) or sparse
+                                                                            
     noise_ratio = len(extra_notes) / max(total_targets, 1)
     confidence = round(max(0.35, min(0.98, 0.95 - 0.15 * min(noise_ratio, 3.0))), 2)
 

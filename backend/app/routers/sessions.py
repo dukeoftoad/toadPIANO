@@ -163,7 +163,7 @@ def complete_and_score_session(session_id: str) -> PerformanceAnalysisOut:
             ),
         )
 
-        # Log evidence AND update Phase 4 learner skill state atomically
+                                                                        
         combined_score = round((result.note_accuracy * 0.65) + (result.timing_accuracy * 0.35), 4)
         outcome = (
             "mastered_attempt" if combined_score >= 0.88

@@ -1,37 +1,37 @@
-// toadPIANO AI Tools Gateway
-// Wraps every z-ai-web-dev-sdk capability behind a local HTTP API so the
-// Python backend and Android app can use Z.ai skills without ever holding
-// the credentials themselves.
-//
-// Skills exposed (everything the SDK offers):
-//   chat, vision, image generate/edit/search, tts, asr,
-//   video generate/query, web_search, page_reader,
-//   plus a bounded agent loop that chains those skills toward a goal.
-//
-// Design notes:
-//   - The SDK import is lazy and dynamic: the server boots even when the
-//     SDK or its .z-ai-config credentials are absent; tool calls then fail
-//     with a clean 503 that points to docs/zai-token-qa.md.
-//   - Optional shared-secret auth via GATEWAY_TOKEN (Bearer).
-//   - Every call is recorded in an in-memory audit ring buffer (GET /v1/audit).
+                             
+                                                                         
+                                                                          
+                              
+  
+                                              
+                                                        
+                                                   
+                                                                      
+  
+                
+                                                                         
+                                                                           
+                                                            
+                                                              
+                                                                                
 
 import http from 'node:http';
 
 const PORT = Number(process.env.GATEWAY_PORT || 8090);
 const GATEWAY_TOKEN = process.env.GATEWAY_TOKEN || '';
 const AGENT_MAX_STEPS = Number(process.env.AGENT_MAX_STEPS || 6);
-const TTS_MAX_CHARS = 1024; // Z.ai TTS constraint per request
+const TTS_MAX_CHARS = 1024;                                   
 
 let zaiInstance = null;
-let sdkConfigured = null; // null = not probed yet
-const auditLog = []; // ring buffer of { ts, tool, ms, status }
+let sdkConfigured = null;                         
+const auditLog = [];                                           
 
 async function getZai() {
   if (zaiInstance) return zaiInstance;
-  // Dynamic import keeps boot independent of node_modules/credentials.
+                                                                       
   const mod = await import('z-ai-web-dev-sdk');
   const ZAI = mod.default;
-  zaiInstance = await ZAI.create(); // throws when .z-ai-config is missing/invalid
+  zaiInstance = await ZAI.create();                                               
   sdkConfigured = true;
   return zaiInstance;
 }
@@ -66,9 +66,9 @@ function readBody(req) {
   });
 }
 
-// ------------------------------------------------------------------
-// Tool implementations (one function per Z.ai skill)
-// ------------------------------------------------------------------
+                                                                     
+                                                     
+                                                                     
 
 async function toolChat(body) {
   const zai = await getZai();
@@ -144,7 +144,7 @@ async function toolAsr(body) {
     file_base64: body.file_base64 || undefined,
     file: body.file || undefined,
   });
-  return data; // passthrough: { text, ... } per Z.ai ASR response
+  return data;                                                    
 }
 
 async function toolVideoGenerate(body) {
@@ -191,10 +191,10 @@ async function toolPageReader(body) {
   };
 }
 
-// ------------------------------------------------------------------
-// Bounded agent loop: LLM chooses one registered skill per step and
-// must terminate within AGENT_MAX_STEPS. No filesystem/shell access.
-// ------------------------------------------------------------------
+                                                                     
+                                                                    
+                                                                     
+                                                                     
 
 const AGENT_TOOLS = {
   chat: {
@@ -249,7 +249,7 @@ async function toolAgent(body) {
     try {
       decision = JSON.parse(decisionRaw.text.trim().replace(/^```(json)?|```$/g, '').trim());
     } catch {
-      final = decisionRaw.text.trim(); // non-JSON reply: treat as the final answer
+      final = decisionRaw.text.trim();                                             
       break;
     }
     if (decision.final) {
@@ -278,7 +278,7 @@ async function toolAgent(body) {
 }
 
 function summarizeForAgent(result) {
-  // Keep agent transcripts small: drop base64 payloads, keep metadata.
+                                                                       
   const clone = JSON.parse(JSON.stringify(result ?? {}));
   for (const key of ['image_base64', 'audio_base64', 'raw', 'html']) {
     if (clone && typeof clone === 'object' && key in clone) {
@@ -289,7 +289,7 @@ function summarizeForAgent(result) {
   return text.length > 1500 ? text.slice(0, 1500) + '…' : text;
 }
 
-// ------------------------------------------------------------------
+                                                                     
 
 const TOOL_ROUTES = {
   '/v1/chat': toolChat,
@@ -328,7 +328,7 @@ async function probeSdk() {
     await getZai();
     return true;
   } catch {
-    zaiInstance = null; // stay retryable; a config file may appear later
+    zaiInstance = null;                                                  
     return false;
   }
 }

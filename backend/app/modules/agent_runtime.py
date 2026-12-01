@@ -1,13 +1,13 @@
-"""Phases 7 & 8: AI Tutor, Bounded Agent Orchestration & Content Validation Pipeline.
+                                                                                     
 
-- Context Builder: gathers scoped learner skill map, recent evidence, and relevant concepts.
-- Task/Model Router: routes deterministic checks locally; prefers the Z.ai AI Tools gateway
-  (ai-gateway/, wrapping z-ai-web-dev-sdk), then an optional OpenAI-compatible LLM API
-  (PIANO_LLM_API_URL + PIANO_LLM_API_KEY env vars), with a grounded local fallback when offline.
-- Shared Tool Registry: explicit typed read/propose functions (no raw unrestricted DB access).
-- Content Critic/Validator: enforces music-theory bounds (MIDI 21-108, beat monotonicity,
-  tempo limits, prerequisite integrity, provenance) before promoting generated content.
-"""
+                                                                                            
+                                                                                           
+                                                                                      
+                                                                                                
+                                                                                              
+                                                                                         
+                                                                                       
+   
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ def build_tutor_context(learner_id: str, focus_skill_id: str | None = None) -> d
 
 
 def run_tutor_agent(learner_id: str, question: str, focus_skill_id: str | None = None) -> dict[str, Any]:
-    """Phase 7: Context-aware AI Tutor with optional LLM gateway + deterministic offline fallback."""
+                                                                                                     
     t0 = time.perf_counter()
     ctx = build_tutor_context(learner_id, focus_skill_id)
     tool_calls = ["get_learner_skill_map", "detect_learner_gaps", "fetch_concepts"]
@@ -62,7 +62,7 @@ def run_tutor_agent(learner_id: str, question: str, focus_skill_id: str | None =
     reply_text = ""
     model_route = "local_rules"
 
-    # Route 1 (preferred): Z.ai AI Tools gateway — Z.ai SDK LLM via ai-gateway/.
+                                                                                
     if gateway_configured():
         try:
             reply_text = zai_chat(
@@ -77,7 +77,7 @@ def run_tutor_agent(learner_id: str, question: str, focus_skill_id: str | None =
         except Exception:
             model_route = "local_rules_fallback"
 
-    # Route 2: generic OpenAI-compatible gateway (PIANO_LLM_* env vars).
+                                                                        
     if not reply_text and api_url and api_key:
         try:
             resp = httpx.post(
@@ -139,7 +139,7 @@ def run_tutor_agent(learner_id: str, question: str, focus_skill_id: str | None =
     now = _utc_now()
     output_payload = {"reply": reply_text, "model_route": model_route, "grounded_gaps": len(ctx["gaps"])}
 
-    # Audit with NULL learner FK when the learner id is unknown/anonymous.
+                                                                          
     with db_session() as conn:
         learner_exists = conn.execute("SELECT 1 FROM learners WHERE id = ?", (learner_id,)).fetchone()
         audit_learner_id = learner_id if learner_exists else None
@@ -161,7 +161,7 @@ def run_tutor_agent(learner_id: str, question: str, focus_skill_id: str | None =
 
 
 def validate_generated_exercise_draft(payload: dict[str, Any]) -> dict[str, Any]:
-    """Phase 8: Deterministic Music-Theory & Pedagogy Critic/Validator."""
+                                                                          
     errors: list[str] = []
     warnings: list[str] = []
 
@@ -204,7 +204,7 @@ def propose_and_validate_bridge_exercise(
     target_notes: list[dict[str, Any]],
     instructions: str,
 ) -> dict[str, Any]:
-    """Phase 8: Create a proposed content artifact, run Critic validation, and keep it separate from trusted content."""
+                                                                                                                        
     art_id = f"art_{uuid.uuid4().hex[:12]}"
     now = _utc_now()
     draft = {

@@ -17,11 +17,11 @@ import kotlin.math.exp
 import kotlin.math.pow
 import kotlin.math.sin
 
-/**
- * Phase 2: Lightweight zero-asset AudioTrack metronome & piano preview synthesizer.
- * Runs locally with low overhead so touching the on-screen keyboard or toggling the
- * metronome gives immediate audio feedback offline.
- */
+   
+                                                                                    
+                                                                                    
+                                                    
+   
 class MetronomeAndSynthEngine(private val scope: CoroutineScope) {
     private val sampleRate = 44100
     private var metronomeJob: Job? = null
@@ -106,7 +106,7 @@ class MetronomeAndSynthEngine(private val scope: CoroutineScope) {
             track.play()
             Thread.sleep(durationMs.toLong() + 30L)
         } catch (_: Exception) {
-            // Audio device unavailable in headless test environments
+                                                                     
         } finally {
             runCatching { track.stop() }
             runCatching { track.release() }

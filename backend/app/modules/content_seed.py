@@ -1,12 +1,12 @@
-"""Phase 3: Idempotent Content Foundation Seeder.
+                                                 
 
-Populates the initial browsable, versioned content library:
-- Skills & Knowledge Concepts
-- Knowledge Graph Relations (prerequisite_of, teaches, applies)
-- Stages (1-3), Modules (6), Lessons (6), Playable Exercises (6)
-- Practice Kits (3) with tempo ladders
-- Public-Domain Repertoire Items (3)
-"""
+                                                           
+                             
+                                                               
+                                                                
+                                      
+                                    
+   
 
 from __future__ import annotations
 

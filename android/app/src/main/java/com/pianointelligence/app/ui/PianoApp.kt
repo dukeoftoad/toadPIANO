@@ -106,7 +106,7 @@ fun PianoIntelligenceApp(
     val scope = rememberCoroutineScope()
     var currentTab by remember { mutableStateOf(AppTab.PIANO) }
 
-    // Active exercise & MIDI practice state (Phase 2)
+                                                      
     var activeExercise by remember { mutableStateOf(SeedContentRepository.exercises.first()) }
     var tempoBpm by remember { mutableIntStateOf(activeExercise.tempoBpm) }
     var baseOctaveMidi by remember { mutableIntStateOf(60) }
@@ -116,16 +116,16 @@ fun PianoIntelligenceApp(
     var activeNotes by remember { mutableStateOf(setOf<Int>()) }
     var lastPlayedNoteLabel by remember { mutableStateOf("—") }
 
-    // Learner Intelligence state (Phases 4–6)
+                                              
     var skillStates by remember { mutableStateOf(LearnerIntelligenceEngine.initialSkillStates()) }
     var backendStatus by remember { mutableStateOf("Checking backend…") }
 
-    // Tutor & Creative Studio state (Phases 7 & 11)
+                                                    
     var tutorQuestion by remember { mutableStateOf("") }
     var tutorReply by remember { mutableStateOf("Ask about fingering, chords, rhythm, or your next recommended step.") }
     var selectedCreativeIdx by remember { mutableIntStateOf(0) }
 
-    // Z.ai AI Tools state (skills → agents → everything, via ai-gateway)
+                                                                         
     var aiStatus by remember { mutableStateOf("Z.ai tools: checking…") }
     var aiChatInput by remember { mutableStateOf("") }
     var aiChatReply by remember { mutableStateOf("") }
@@ -140,7 +140,7 @@ fun PianoIntelligenceApp(
     val isMetronomeRunning by audioEngine.isRunning.collectAsState()
     val currentBeat by audioEngine.currentBeat.collectAsState()
 
-    // Check optional backend health + Z.ai tool availability on launch
+                                                                       
     LaunchedEffect(Unit) {
         val health = apiClient.checkHealth()
         backendStatus = health.summary
@@ -154,7 +154,7 @@ fun PianoIntelligenceApp(
         onDispose { aiPlayer.value?.release() }
     }
 
-    // Collect hardware + virtual MIDI events
+                                             
     LaunchedEffect(Unit) {
         midiController.events.collect { event ->
             if (event.isNoteOn) {
@@ -164,7 +164,7 @@ fun PianoIntelligenceApp(
                 if (isCapturing) {
                     capturedEvents.add(event)
                 }
-                // Release visual highlight cleanly for touch presses
+                                                                     
                 scope.launch {
                     delay(240)
                     activeNotes = activeNotes - event.midiNote
@@ -248,7 +248,7 @@ fun PianoIntelligenceApp(
                             }
                         }
 
-                        // Metronome & Octave Controls
+                                                      
                         item {
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
@@ -299,7 +299,7 @@ fun PianoIntelligenceApp(
                             }
                         }
 
-                        // Interactive Keyboard
+                                               
                         item {
                             val targetMidis = activeExercise.targetNotes.map { it.midi }.toSet()
                             PianoKeyboardView(
@@ -310,7 +310,7 @@ fun PianoIntelligenceApp(
                             )
                         }
 
-                        // Capture & Deterministic Scoring Controls
+                                                                   
                         item {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -371,7 +371,7 @@ fun PianoIntelligenceApp(
                             }
                         }
 
-                        // Instant Score Card
+                                             
                         lastScore?.let { score ->
                             item {
                                 Card(
@@ -541,7 +541,7 @@ fun PianoIntelligenceApp(
                                         Text(aiChatReply, style = MaterialTheme.typography.bodyMedium)
                                     }
 
-                                    // Quick actions: one tap per Z.ai skill
+                                                                            
                                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                         FilledTonalButton(
                                             enabled = !aiBusy,
@@ -598,7 +598,7 @@ fun PianoIntelligenceApp(
                                         ) { Text("Run Agent") }
                                     }
 
-                                    // Skill outputs
+                                                    
                                     if (aiSearchHits.isNotEmpty()) {
                                         Text("Web research", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                                         aiSearchHits.take(4).forEach { hit ->
@@ -688,7 +688,7 @@ private fun SkillProgressCard(
     }
 }
 
-/** Decode Z.ai TTS wav bytes to cache and start playback; releases any previous player. */
+                                                                                           
 private suspend fun playBase64Audio(context: android.content.Context, base64: String, current: MediaPlayer?): MediaPlayer =
     withContext(Dispatchers.IO) {
         current?.release()
@@ -706,7 +706,7 @@ private suspend fun playBase64Audio(context: android.content.Context, base64: St
         }
     }
 
-/** Decode a base64 PNG/JPEG payload from the gateway into a displayable bitmap. */
+                                                                                   
 private fun decodeBase64Image(base64: String): Bitmap? = runCatching {
     val bytes = Base64.decode(base64, Base64.DEFAULT)
     BitmapFactory.decodeByteArray(bytes, 0, bytes.size)

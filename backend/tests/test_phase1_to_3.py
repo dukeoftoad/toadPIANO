@@ -45,7 +45,7 @@ class TestPianoIntelligencePhases1To3(unittest.TestCase):
             "/api/v1/learners", json={"display_name": "MIDI Tester"}
         ).json()["id"]
 
-        # Start Middle C 4-note drill at 60 BPM (1000 ms per beat)
+                                                                  
         session = self.client.post(
             "/api/v1/sessions",
             json={
@@ -58,7 +58,7 @@ class TestPianoIntelligencePhases1To3(unittest.TestCase):
         self.assertEqual(session.status_code, 201)
         session_id = session.json()["id"]
 
-        # Send 4 accurate C4 note_on events spaced ~1000 ms apart
+                                                                 
         events = [
             {"timestamp_ms": 1000, "note_midi": 60, "velocity": 90, "event_type": "note_on"},
             {"timestamp_ms": 2020, "note_midi": 60, "velocity": 88, "event_type": "note_on"},
@@ -77,7 +77,7 @@ class TestPianoIntelligencePhases1To3(unittest.TestCase):
         self.assertEqual(analysis["missed_notes"], [])
         self.assertEqual(analysis["extra_notes"], [])
 
-        # Verify structured evidence was logged for linked skills
+                                                                 
         ev_resp = self.client.get(f"/api/v1/learners/{learner_id}/evidence")
         self.assertEqual(ev_resp.status_code, 200)
         evidence = ev_resp.json()["evidence"]
@@ -91,7 +91,7 @@ class TestPianoIntelligencePhases1To3(unittest.TestCase):
             json={"learner_id": learner_id, "exercise_id": "ex_c_triad_v1", "tempo_bpm": 60},
         ).json()["id"]
 
-        # Play C4+E4 (miss G4 in chord), then C4, E4, G4, plus wrong F#4 (66)
+                                                                             
         events = [
             {"timestamp_ms": 500, "note_midi": 60, "velocity": 80, "event_type": "note_on"},
             {"timestamp_ms": 515, "note_midi": 64, "velocity": 80, "event_type": "note_on"},
@@ -107,22 +107,22 @@ class TestPianoIntelligencePhases1To3(unittest.TestCase):
         self.assertAlmostEqual(analysis["note_accuracy"], 5 / 6, places=3)
 
     def test_phase3_content_library_graph_and_versioning(self) -> None:
-        # 1. Curriculum tree
+                            
         curr = self.client.get("/api/v1/content/curriculum").json()
         self.assertEqual(len(curr["stages"]), 3)
 
-        # 2. Skill/Concept graph prerequisite lookup
+                                                    
         graph = self.client.get("/api/v1/content/graph", params={"skill_id": "skill_c_major_scale"}).json()
         self.assertGreaterEqual(len(graph["skills"]), 8)
         self.assertGreaterEqual(len(graph["relations"]), 2)
 
-        # 3. Practice kits & public-domain repertoire
+                                                     
         kits = self.client.get("/api/v1/content/practice-kits").json()["practice_kits"]
         rep = self.client.get("/api/v1/content/repertoire").json()["repertoire"]
         self.assertEqual(len(kits), 3)
         self.assertEqual(len(rep), 3)
 
-        # 4. Authoring & immutable semantic versioning
+                                                      
         v2 = self.client.post(
             "/api/v1/content/exercises/EX-MIDDLE-C/versions",
             json={"new_version": "1.1.0", "tempo_bpm": 80, "status": "published"},

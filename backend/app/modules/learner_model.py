@@ -1,12 +1,12 @@
-"""Phase 4: Learner Intelligence Model.
+                                       
 
-Maintains an evidence-linked skill state per learner with:
-- Mastery estimate (0.0 to 1.0) updated from observed MIDI/exercise evidence
-- Explicit uncertainty (shrinks as reliable evidence accumulates, grows with time decay)
-- Spaced-retrieval stability and retention/forgetting estimates
-- Editable learner memories (episodic, semantic, preference, hypothesis)
-- Explicit learner corrections (never silently hides user input)
-"""
+                                                          
+                                                                            
+                                                                                        
+                                                               
+                                                                        
+                                                                
+   
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ def update_skill_state_from_evidence(
     observed_score: float,
     evidence_confidence: float,
 ) -> dict[str, Any]:
-    """Update mastery, uncertainty, and spaced-review schedule using weighted Bayesian-style blending."""
+                                                                                                         
     now = _utc_now()
     row = conn.execute(
         "SELECT * FROM learner_skill_states WHERE learner_id = ? AND skill_id = ?",
@@ -51,13 +51,13 @@ def update_skill_state_from_evidence(
         prev_count = 0
         prev_stability = 2.0
 
-    # Higher uncertainty + higher evidence confidence => larger update step
+                                                                           
     alpha = max(0.18, min(0.75, 0.25 + 0.45 * prev_uncertainty * evidence_confidence))
     new_mastery = round(max(0.0, min(1.0, (1.0 - alpha) * prev_mastery + alpha * observed_score)), 4)
     new_count = prev_count + 1
     new_uncertainty = round(max(0.10, prev_uncertainty * (1.0 - 0.22 * evidence_confidence)), 4)
 
-    # Spaced-repetition stability grows on strong attempts, shortens on weak ones
+                                                                                 
     if observed_score >= 0.85:
         new_stability = round(min(45.0, prev_stability * 1.75), 2)
     elif observed_score >= 0.65:
@@ -102,7 +102,7 @@ def update_skill_state_from_evidence(
 
 
 def compute_retention_estimate(last_observed_iso: str | None, stability_days: float) -> float:
-    """Exponential forgetting curve R = exp(-t / S)."""
+                                                       
     if not last_observed_iso:
         return 0.0
     try:
@@ -154,7 +154,7 @@ def apply_learner_correction(
     reported_mastery: float,
     note: str,
 ) -> dict[str, Any]:
-    """Allow the learner to inspect and correct the model's estimate transparently."""
+                                                                                      
     now = _iso(_utc_now())
     clamped = round(max(0.0, min(1.0, reported_mastery)), 4)
     with db_session() as conn:

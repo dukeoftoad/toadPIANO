@@ -2,9 +2,9 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 
-# =====================================================================
-# Phase 1: Health & Learner Schemas
-# =====================================================================
+                                                                       
+                                   
+                                                                       
 class HealthResponse(BaseModel):
     status: str
     app_version: str
@@ -27,9 +27,9 @@ class LearnerOut(BaseModel):
     updated_at: str
 
 
-# =====================================================================
-# Phase 2: MIDI Session, Events & Deterministic Scoring Schemas
-# =====================================================================
+                                                                       
+                                                               
+                                                                       
 class MidiEventIn(BaseModel):
     timestamp_ms: int = Field(..., ge=0)
     status_byte: int = Field(default=0x90, ge=0, le=255)
@@ -77,9 +77,9 @@ class PerformanceAnalysisOut(BaseModel):
     created_at: str
 
 
-# =====================================================================
-# Phase 3: Content Foundation & Versioning Schemas
-# =====================================================================
+                                                                       
+                                                  
+                                                                       
 class TargetNote(BaseModel):
     midi: int = Field(..., ge=21, le=108)
     beat: float = Field(..., ge=0.0)

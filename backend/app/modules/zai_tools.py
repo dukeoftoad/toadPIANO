@@ -1,12 +1,12 @@
-"""Z.ai AI Tools: Python client for the ai-gateway Node service.
+                                                                
 
-Every Z.ai SDK capability (chat, vision, image, tts, asr, video, web_search,
-page_reader, bounded agent) is exposed through `ai-gateway/` so Z.ai credentials
-never reach clients or this process. Each call is audited into the Phase 7
-`agent_runs` table with `model_route = 'zai:<tool>'` for transparent governance.
+                                                                            
+                                                                                
+                                                                          
+                                                                                
 
-See docs/zai-integration.md and docs/zai-token-qa.md.
-"""
+                                                     
+   
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from app.db.database import db_session
 
 
 class AiGatewayUnavailable(RuntimeError):
-    """Raised when the ai-gateway is unreachable or lacks Z.ai credentials."""
+                                                                              
 
 
 def _utc_now() -> str:
@@ -35,7 +35,7 @@ def _settings() -> tuple[str, str, float]:
 
 
 def gateway_configured() -> bool:
-    """True when the gateway answers /health with sdk_configured=true."""
+                                                                         
     try:
         return bool(gateway_health().get("sdk_configured"))
     except Exception:
@@ -53,7 +53,7 @@ def gateway_health() -> dict[str, Any]:
 
 
 def call_gateway(path: str, payload: dict[str, Any], timeout: float | None = None) -> dict[str, Any]:
-    """POST one tool call to the gateway; returns the envelope's `data` object."""
+                                                                                  
     base, token, default_timeout = _settings()
     headers = {"Content-Type": "application/json"}
     if token:
@@ -85,9 +85,9 @@ def call_gateway(path: str, payload: dict[str, Any], timeout: float | None = Non
     return envelope.get("data", {})
 
 
-# ---------------------------------------------------------------------------
-# Skill wrappers (one per gateway tool)
-# ---------------------------------------------------------------------------
+                                                                             
+                                       
+                                                                             
 
 def zai_chat(messages: list[dict[str, str]], system: str | None = None, thinking: str = "disabled") -> str:
     data = call_gateway("/v1/chat", {"messages": messages, "system": system, "thinking": thinking})
@@ -137,9 +137,9 @@ def zai_run_agent(goal: str, max_steps: int = 6) -> dict[str, Any]:
     return call_gateway("/v1/agent", {"goal": goal, "max_steps": max_steps}, timeout=120.0)
 
 
-# ---------------------------------------------------------------------------
-# Audit: every tool call lands in agent_runs (Phase 7 governance model)
-# ---------------------------------------------------------------------------
+                                                                             
+                                                                       
+                                                                             
 
 def log_ai_tool_run(
     tool: str,
@@ -161,9 +161,9 @@ def log_ai_tool_run(
     return run_id
 
 
-# ---------------------------------------------------------------------------
-# Tool catalog (served to the Android app for capability discovery)
-# ---------------------------------------------------------------------------
+                                                                             
+                                                                   
+                                                                             
 
 def tool_catalog() -> dict[str, Any]:
     configured = gateway_configured()
