@@ -19,6 +19,15 @@ A personal, adaptive, MIDI-connected Android piano learning system implementing 
 | **Phase 10** | Co-evolution longitudinal teaching-strategy intervention logging & contextual effectiveness summaries | `backend/app/modules/evolution_and_expansion.py` |
 | **Phase 11** | Creative Improvisation & Chord Progression Studio + valid binary Standard MIDI File (`.mid`) export | `backend/app/modules/evolution_and_expansion.py`, `android/.../ui/PianoApp.kt` |
 
+## Z.ai AI Tools (Skills → Agents → Everything)
+
+The app integrates the **Z.ai SDK** (`z-ai-web-dev-sdk`) end-to-end:
+
+- **`ai-gateway/`** — Node service exposing every Z.ai capability over HTTP: LLM chat, vision, image generation/edit/search, TTS, ASR, video generation, `web_search`, `page_reader`, plus a **bounded autonomous agent** (≤6 steps, tool-whitelisted) chaining those skills. The gateway is the single holder of the Z.ai credentials.
+- **Backend `/api/v1/ai/*`** — FastAPI proxy + tool catalog + full `agent_runs` audit for every call; the Phase 7 tutor Model Router now prefers the Z.ai gateway (`zai_gateway:chat` → `PIANO_LLM_*` → offline fallback).
+- **Android Studio tab** — new "Z.ai AI Tools" card: Ask Z.ai (LLM), Research Web, Speak Reply (TTS playback), Imagine Cover Art (image generation), Run Agent (4-week practice plans), with live gateway status.
+- **Setup & token:** run `ai-gateway` (`npm install && node index.js`), then provide Z.ai credentials (`.z-ai-config`). The token is **not yet available** — see **`docs/zai-token-qa.md`** (Q/A + remark section to provide it) and `docs/zai-integration.md` for the architecture. Everything degrades gracefully: 503 + offline-first fallback until the key lands.
+
 ## Quick Start
 
 ### 1. Run & Test the Backend (Python 3.11+)

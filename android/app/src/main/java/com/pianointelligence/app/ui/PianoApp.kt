@@ -1,5 +1,10 @@
 package com.pianointelligence.app.ui
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.media.MediaPlayer
+import android.util.Base64
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,6 +44,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -52,6 +58,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.pianointelligence.app.audio.MetronomeAndSynthEngine
@@ -60,6 +69,8 @@ import com.pianointelligence.app.content.SeedContentRepository
 import com.pianointelligence.app.data.local.PianoDao
 import com.pianointelligence.app.data.local.PracticeSessionEntity
 import com.pianointelligence.app.data.local.SkillStateEntity
+import com.pianointelligence.app.data.remote.AiSearchHit
+import com.pianointelligence.app.data.remote.AiToolsClient
 import com.pianointelligence.app.data.remote.BackendApiClient
 import com.pianointelligence.app.intelligence.LearnerIntelligenceEngine
 import com.pianointelligence.app.intelligence.SkillMasteryState
@@ -68,8 +79,11 @@ import com.pianointelligence.app.midi.MidiNoteEvent
 import com.pianointelligence.app.scoring.ExerciseScoreResult
 import com.pianointelligence.app.scoring.ExerciseScoringEngine
 import com.pianointelligence.app.ui.components.PianoKeyboardView
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 import java.util.UUID
 import kotlin.math.roundToInt
 
@@ -86,7 +100,8 @@ fun PianoIntelligenceApp(
     midiController: AndroidMidiController,
     audioEngine: MetronomeAndSynthEngine,
     dao: PianoDao,
-    apiClient: BackendApiClient
+    apiClient: BackendApiClient,
+    aiClient: AiToolsClient
 ) {
     val scope = rememberCoroutineScope()
     var currentTab by remember { mutableStateOf(AppTab.PIANO) }
@@ -110,14 +125,33 @@ fun PianoIntelligenceApp(
     var tutorReply by remember { mutableStateOf("Ask about fingering, chords, rhythm, or your next recommended step.") }
     var selectedCreativeIdx by remember { mutableIntStateOf(0) }
 
+    // Z.ai AI Tools state (skills → agents → everything, via ai-gateway)
+    var aiStatus by remember { mutableStateOf("Z.ai tools: checking…") }
+    var aiChatInput by remember { mutableStateOf("") }
+    var aiChatReply by remember { mutableStateOf("") }
+    var aiBusy by remember { mutableStateOf(false) }
+    var aiSearchHits by remember { mutableStateOf(listOf<AiSearchHit>()) }
+    var aiAgentResult by remember { mutableStateOf("") }
+    var aiImageBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    val aiPlayer = remember { mutableStateOf<MediaPlayer?>(null) }
+    val context = LocalContext.current
+
     val midiState by midiController.connectionState.collectAsState()
     val isMetronomeRunning by audioEngine.isRunning.collectAsState()
     val currentBeat by audioEngine.currentBeat.collectAsState()
 
-    // Check optional backend health on launch
+    // Check optional backend health + Z.ai tool availability on launch
     LaunchedEffect(Unit) {
         val health = apiClient.checkHealth()
         backendStatus = health.summary
+    }
+
+    LaunchedEffect(Unit) {
+        aiStatus = aiClient.status()?.summary ?: "Z.ai tools offline — on-device intelligence active"
+    }
+
+    DisposableEffect(Unit) {
+        onDispose { aiPlayer.value?.release() }
     }
 
     // Collect hardware + virtual MIDI events
@@ -472,6 +506,127 @@ fun PianoIntelligenceApp(
                             }
                         }
                         item {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)
+                            ) {
+                                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Text("Z.ai AI Tools — Skills, Agents & Media", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                    Text(aiStatus, style = MaterialTheme.typography.labelSmall)
+                                    if (aiBusy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(
+                                        value = aiChatInput,
+                                        onValueChange = { aiChatInput = it },
+                                        label = { Text("Ask Z.ai anything (LLM, research, plans)") },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        singleLine = true
+                                    )
+                                    Button(
+                                        enabled = !aiBusy && aiChatInput.isNotBlank(),
+                                        onClick = {
+                                            val question = aiChatInput
+                                            aiChatInput = ""
+                                            aiBusy = true
+                                            scope.launch {
+                                                val reply = aiClient.chat(question, learnerId = null)
+                                                aiChatReply = reply?.text
+                                                    ?: "Z.ai gateway offline or key missing — see docs/zai-token-qa.md. On-device tutor stays active."
+                                                aiBusy = false
+                                            }
+                                        }
+                                    ) {
+                                        Text("Ask Z.ai")
+                                    }
+                                    if (aiChatReply.isNotBlank()) {
+                                        Text(aiChatReply, style = MaterialTheme.typography.bodyMedium)
+                                    }
+
+                                    // Quick actions: one tap per Z.ai skill
+                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        FilledTonalButton(
+                                            enabled = !aiBusy,
+                                            onClick = {
+                                                aiBusy = true
+                                                val query = "piano technique: ${aiChatInput.ifBlank { activeExercise.title }}"
+                                                scope.launch {
+                                                    aiSearchHits = aiClient.webSearch(query, num = 4)
+                                                    aiBusy = false
+                                                }
+                                            }
+                                        ) { Text("Research Web") }
+                                        FilledTonalButton(
+                                            enabled = !aiBusy && (aiChatReply.isNotBlank() || tutorReply.isNotBlank()),
+                                            onClick = {
+                                                aiBusy = true
+                                                val text = aiChatReply.ifBlank { tutorReply }
+                                                scope.launch {
+                                                    val audio = aiClient.tts(text.take(300))
+                                                    audio?.let { aiPlayer.value = playBase64Audio(context, it.audioBase64, aiPlayer.value) }
+                                                    aiBusy = false
+                                                }
+                                            }
+                                        ) { Text("Speak Reply (TTS)") }
+                                        FilledTonalButton(
+                                            enabled = !aiBusy,
+                                            onClick = {
+                                                aiBusy = true
+                                                scope.launch {
+                                                    val image = aiClient.generateImage(
+                                                        "Minimal inspirational practice cover art for piano exercise '${activeExercise.title}', abstract keys, warm colors, no text"
+                                                    )
+                                                    aiImageBitmap = image?.let { decodeBase64Image(it.imageBase64) }
+                                                    aiBusy = false
+                                                }
+                                            }
+                                        ) { Text("Imagine Cover Art") }
+                                        FilledTonalButton(
+                                            enabled = !aiBusy,
+                                            onClick = {
+                                                aiBusy = true
+                                                val weakest = skillStates.values.minByOrNull { it.mastery }?.title ?: "C major scales"
+                                                scope.launch {
+                                                    val run = aiClient.runAgent(
+                                                        "Design a focused 4-week practice plan for a learner whose weakest skill is '$weakest'. Research one credible source first.",
+                                                        maxSteps = 4
+                                                    )
+                                                    aiAgentResult = run?.let { r ->
+                                                        r.final + "\n\nAgent steps: " + r.steps.joinToString(" → ") { "${it.tool}${if (it.ok) "" else " (failed)"}" }
+                                                    } ?: "Agent unavailable — Z.ai gateway offline or key missing (docs/zai-token-qa.md)."
+                                                    aiBusy = false
+                                                }
+                                            }
+                                        ) { Text("Run Agent") }
+                                    }
+
+                                    // Skill outputs
+                                    if (aiSearchHits.isNotEmpty()) {
+                                        Text("Web research", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                                        aiSearchHits.take(4).forEach { hit ->
+                                            Column(modifier = Modifier.padding(vertical = 2.dp)) {
+                                                Text(hit.name, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                                                Text("${hit.url}\n${hit.snippet}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            }
+                                        }
+                                    }
+                                    if (aiAgentResult.isNotBlank()) {
+                                        Text("Agent plan", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                                        Text(aiAgentResult, style = MaterialTheme.typography.bodySmall)
+                                    }
+                                    aiImageBitmap?.let { bmp ->
+                                        Image(
+                                            bitmap = bmp.asImageBitmap(),
+                                            contentDescription = "AI generated practice cover art",
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(180.dp)
+                                                .clip(CircleShape),
+                                            contentScale = ContentScale.Crop
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        item {
                             Card(modifier = Modifier.fillMaxWidth()) {
                                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                     Text("Phase 11: Creative Improv Studio", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -532,3 +687,27 @@ private fun SkillProgressCard(
         }
     }
 }
+
+/** Decode Z.ai TTS wav bytes to cache and start playback; releases any previous player. */
+private suspend fun playBase64Audio(context: android.content.Context, base64: String, current: MediaPlayer?): MediaPlayer =
+    withContext(Dispatchers.IO) {
+        current?.release()
+        val bytes = Base64.decode(base64, Base64.DEFAULT)
+        val file = File(context.cacheDir, "zai_tts_${System.currentTimeMillis()}.wav")
+        file.writeBytes(bytes)
+        MediaPlayer().apply {
+            setDataSource(file.absolutePath)
+            prepare()
+            start()
+            setOnCompletionListener { player ->
+                player.release()
+                file.delete()
+            }
+        }
+    }
+
+/** Decode a base64 PNG/JPEG payload from the gateway into a displayable bitmap. */
+private fun decodeBase64Image(base64: String): Bitmap? = runCatching {
+    val bytes = Base64.decode(base64, Base64.DEFAULT)
+    BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+}.getOrNull()
