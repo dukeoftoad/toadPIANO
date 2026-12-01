@@ -28,6 +28,45 @@ jobs:
         working-directory: backend
         run: python -m unittest discover -s tests -v
 
+  ai-gateway-smoke:
+    name: Z.ai AI Tools Gateway Smoke Test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-gateway
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install gateway dependencies
+        run: npm install
+
+      - name: Syntax check
+        run: node --check index.js
+
+      - name: Boot gateway (no Z.ai credentials) and verify /health
+        run: |
+          node index.js &
+          sleep 2
+          HEALTH=$(curl -s http://127.0.0.1:8090/health)
+          echo "$HEALTH"
+          echo "$HEALTH" | grep -q '"ok":true'
+          echo "$HEALTH" | grep -q '"sdk_configured":false'
+          echo "$HEALTH" | grep -q '"agent"'
+
+      - name: Verify unconfigured tool call returns 503 zai_not_configured
+        run: |
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" -X POST http://127.0.0.1:8090/v1/chat \
+            -H 'Content-Type: application/json' \
+            -d '{"messages":[{"role":"user","content":"hi"}]}')
+          echo "chat status: $CODE"
+          [ "$CODE" = "503" ]
+
   android-apk:
     name: Build Android Debug APK & Unit Tests
     runs-on: ubuntu-latest

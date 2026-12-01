@@ -1,8 +1,9 @@
 """Phases 7 & 8: AI Tutor, Bounded Agent Orchestration & Content Validation Pipeline.
 
 - Context Builder: gathers scoped learner skill map, recent evidence, and relevant concepts.
-- Task/Model Router: routes deterministic checks locally; supports optional external LLM API
-  (via PIANO_LLM_API_URL + PIANO_LLM_API_KEY env vars) with a grounded local fallback when offline.
+- Task/Model Router: routes deterministic checks locally; prefers the Z.ai AI Tools gateway
+  (ai-gateway/, wrapping z-ai-web-dev-sdk), then an optional OpenAI-compatible LLM API
+  (PIANO_LLM_API_URL + PIANO_LLM_API_KEY env vars), with a grounded local fallback when offline.
 - Shared Tool Registry: explicit typed read/propose functions (no raw unrestricted DB access).
 - Content Critic/Validator: enforces music-theory bounds (MIDI 21-108, beat monotonicity,
   tempo limits, prerequisite integrity, provenance) before promoting generated content.
@@ -22,6 +23,7 @@ import httpx
 from app.db.database import db_session
 from app.modules.adaptive_engine import detect_learner_gaps, recommend_next_activity
 from app.modules.learner_model import get_learner_skill_map
+from app.modules.zai_tools import gateway_configured, zai_chat
 
 
 def _utc_now() -> str:
@@ -60,7 +62,23 @@ def run_tutor_agent(learner_id: str, question: str, focus_skill_id: str | None =
     reply_text = ""
     model_route = "local_rules"
 
-    if api_url and api_key:
+    # Route 1 (preferred): Z.ai AI Tools gateway — Z.ai SDK LLM via ai-gateway/.
+    if gateway_configured():
+        try:
+            reply_text = zai_chat(
+                messages=[{"role": "user", "content": f"Learner question: {question}"}],
+                system=(
+                    "You are a concise, evidence-aware piano tutor. Ground your advice in the "
+                    "learner's skill state and never invent performance data.\n"
+                    f"Context: {json.dumps(ctx)}"
+                ),
+            )
+            model_route = "zai_gateway:chat"
+        except Exception:
+            model_route = "local_rules_fallback"
+
+    # Route 2: generic OpenAI-compatible gateway (PIANO_LLM_* env vars).
+    if not reply_text and api_url and api_key:
         try:
             resp = httpx.post(
                 api_url,
@@ -121,12 +139,15 @@ def run_tutor_agent(learner_id: str, question: str, focus_skill_id: str | None =
     now = _utc_now()
     output_payload = {"reply": reply_text, "model_route": model_route, "grounded_gaps": len(ctx["gaps"])}
 
+    # Audit with NULL learner FK when the learner id is unknown/anonymous.
     with db_session() as conn:
+        learner_exists = conn.execute("SELECT 1 FROM learners WHERE id = ?", (learner_id,)).fetchone()
+        audit_learner_id = learner_id if learner_exists else None
         conn.execute(
             """INSERT INTO agent_runs
                (id, learner_id, role, task_summary, model_route, tool_calls_json, output_json, latency_ms, status, created_at)
                VALUES (?, ?, 'tutor', ?, ?, ?, ?, ?, 'completed', ?)""",
-            (run_id, learner_id, question[:200], model_route, json.dumps(tool_calls), json.dumps(output_payload), latency_ms, now),
+            (run_id, audit_learner_id, question[:200], model_route, json.dumps(tool_calls), json.dumps(output_payload), latency_ms, now),
         )
 
     return {

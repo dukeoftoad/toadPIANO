@@ -1,0 +1,17 @@
+{
+  "name": "toadpiano-ai-gateway",
+  "version": "1.0.0",
+  "description": "AI Tools Gateway for toadPIANO — wraps every z-ai-web-dev-sdk capability (chat, vision, image, tts, asr, video, web_search, page_reader, bounded agent) behind a local HTTP API.",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "z-ai-web-dev-sdk": "^0.0.18"
+  },
+  "license": "MIT"
+}

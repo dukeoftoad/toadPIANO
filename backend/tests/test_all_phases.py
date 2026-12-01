@@ -13,6 +13,8 @@ class TestPhases4To11EndToEnd(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.db_path = Path(self._tmp.name) / "test_all_phases.db"
         os.environ["PIANO_DB_PATH"] = str(self.db_path)
+        # Hermetic: pin the Z.ai gateway off so the deterministic tutor path is tested.
+        os.environ["ZAI_GATEWAY_URL"] = "http://127.0.0.1:59999"
         self.app = create_app()
         self.client_cm = TestClient(self.app)
         self.client = self.client_cm.__enter__()
@@ -24,6 +26,7 @@ class TestPhases4To11EndToEnd(unittest.TestCase):
     def tearDown(self) -> None:
         self.client_cm.__exit__(None, None, None)
         os.environ.pop("PIANO_DB_PATH", None)
+        os.environ.pop("ZAI_GATEWAY_URL", None)
         self._tmp.cleanup()
 
     def test_phases_4_5_6_learner_model_discovery_and_adaptive_loop(self) -> None:

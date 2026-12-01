@@ -9,6 +9,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.lifecycle.lifecycleScope
 import com.pianointelligence.app.audio.MetronomeAndSynthEngine
 import com.pianointelligence.app.data.local.AppDatabase
+import com.pianointelligence.app.data.remote.AiToolsClient
 import com.pianointelligence.app.data.remote.BackendApiClient
 import com.pianointelligence.app.midi.AndroidMidiController
 import com.pianointelligence.app.ui.PianoIntelligenceApp
@@ -25,6 +26,7 @@ class MainActivity : ComponentActivity() {
         audioEngine = MetronomeAndSynthEngine(lifecycleScope)
         val dao = AppDatabase.getInstance(this).pianoDao()
         val apiClient = BackendApiClient()
+        val aiClient = AiToolsClient()
 
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
@@ -32,7 +34,8 @@ class MainActivity : ComponentActivity() {
                     midiController = midiController,
                     audioEngine = audioEngine,
                     dao = dao,
-                    apiClient = apiClient
+                    apiClient = apiClient,
+                    aiClient = aiClient
                 )
             }
         }
