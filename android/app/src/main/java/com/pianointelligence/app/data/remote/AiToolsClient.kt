@@ -51,11 +51,11 @@ data class AiAgentRun(
 /**
  * Z.ai AI Tools client (skills → agents → everything).
  *
- * Talks ONLY to the optional FastAPI backend (/api/v1/ai/*), which proxies the
- * ai-gateway Node service holding the Z.ai credentials — no key ever reaches
- * the device. Offline-first: every call returns null on failure and the UI
- * falls back to the on-device intelligence engine. See docs/zai-integration.md
- * and docs/zai-token-qa.md.
+ * Talks ONLY to the optional FastAPI backend (the /api/v1/ai routes), which
+ * proxies the ai-gateway Node service holding the Z.ai credentials — no key
+ * ever reaches the device. Offline-first: every call returns null on failure
+ * and the UI falls back to the on-device intelligence engine. See
+ * docs/zai-integration.md and docs/zai-token-qa.md.
  */
 class AiToolsClient(
     private val baseUrl: String = "http://10.0.2.2:8000/api/v1/ai",

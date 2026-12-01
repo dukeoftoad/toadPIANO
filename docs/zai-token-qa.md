@@ -1,15 +1,27 @@
-# Q/A — Providing the AI Tokens (Z.ai credentials & GitHub PAT)
+# Q/A — AI Tokens (Z.ai credentials) & Free Usage
 
 Status snapshot for the Z.ai AI Tools integration (`feat/zai-ai-tools`):
 
 | Token | Needed for | Status |
 | :--- | :--- | :--- |
 | **GitHub PAT** | Cloning / pushing branches / opening the PR | ✅ **Provided** (`ghp_…1tltnA`) — already used; no action needed |
-| **Z.ai API credentials** | `ai-gateway` → every Z.ai skill (chat, vision, image, TTS, ASR, video, web_search, page_reader, agent) | ❌ **NOT available** — answer the Q/A below and fill the REMARK section |
+| **Z.ai API credentials** | `ai-gateway` → every Z.ai skill (chat, vision, image, TTS, ASR, video, web_search, page_reader, agent) | ❌ **Not available — not required for free usage** (see below) |
 
-The code ships and runs without the Z.ai token (graceful 503 + offline
-fallback everywhere), but AI features stay dormant until the credentials below
-are provided.
+## Free usage — no credentials needed (current mode)
+
+The project runs on a free tier without Z.ai credentials, and toadPIANO is
+built for exactly that. Nothing in this file is required to use the app:
+
+- The Android app is fully functional offline: scoring, learner modeling,
+  recommendations, and the grounded local tutor all run on-device.
+- With no credentials, `ai-gateway` boots normally and reports
+  `"sdk_configured": false`; every cloud tool answers `503 zai_not_configured`
+  with a pointer back to this file, and the UI labels that state clearly.
+- The Phase 7 tutor automatically stays on the grounded local fallback
+  (`model_route = local_rules`) until a configured gateway appears.
+
+Cloud Z.ai skills stay dormant-but-ready: paste credentials into the REMARK
+section below at any time to unlock them, with zero code changes.
 
 ---
 
